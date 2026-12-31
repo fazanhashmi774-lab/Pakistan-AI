@@ -191,28 +191,128 @@ function saveCloudChats(){
   res();
  },600)});
 }
+function isEn(q){return /\b(who|what|where|when|why|how|is|are|the|your|you|tell|give|please)\b/.test(q)&&!/\b(kya|hai|kaun|kis|mujhe|batao|tum|aap|ka|ki|ke)\b/.test(q)}
 function localAnswer(qRaw){
- const q=qRaw.toLowerCase();
+ const q=qRaw.toLowerCase().trim();const en=isEn(q);
+ const has=(...ws)=>ws.some(w=>q.includes(w));
  // hisaab
- let m=q.match(/([\d,]+)\s*(?:ka|ki|of)?\s*([\d.]+)\s*%/);if(m&&q.includes('%')){const a=+m[1].replace(/,/g,''),p=+m[2];return `${a.toLocaleString()} ka ${p}% = ${(a*p/100).toLocaleString()} hota hai.`}
+ let m=q.match(/([\d,]+)\s*(?:ka|ki|of)?\s*([\d.]+)\s*%/);if(m&&q.includes('%')){const a=+m[1].replace(/,/g,''),p=+m[2];return en?`${p}% of ${a.toLocaleString()} = ${(a*p/100).toLocaleString()}.`:`${a.toLocaleString()} ka ${p}% = ${(a*p/100).toLocaleString()} hota hai.`}
  m=q.replace(/,/g,'').match(/(-?[\d.]+)\s*([+\-*\/x×])\s*(-?[\d.]+)/);
- if(m&&/(kitna|hisaab|calculate|=|\d\s*[+\-*\/])/.test(q)){const a=+m[1],b=+m[3],op=m[2];const r=op==='+'?a+b:op==='-'?a-b:(op==='/'?a/b:a*b);return `${a} ${op} ${b} = ${(+r.toFixed(4)).toLocaleString()}`}
- if(/cv|resume/.test(q))return `CV banane ke liye ye maloomat bhejo:\n1. Poora naam\n2. Sheher aur phone number\n3. Taleem (degree, saal)\n4. Tajurba (kaam, company, saal)\n5. Skills\n\nMisal: "Mera naam Ahmed hai, Lahore se hun, B.Com 2022, 2 saal sales ka tajurba, Excel aata hai"\nMain usi waqt saaf CV bana dunga.`;
- if(/caption|hashtag/.test(q))return `Caption ke liye batao photo/video kis cheez ki hai.\n\nTab tak kuch ready captions:\n🌟 "Mehnat kabhi zaya nahi jati!" #Pakistan #Motivation #Success\n🇵🇰 "Apna Pakistan, apni pehchan!" #PakistanZindabad #ProudPakistani\n💚 "Choti khushiyan, bari yaadein." #Life #Happiness #Pakistan`;
- if(/business name|dukan ka naam|shop name/.test(q))return `Business ke naam ke ideas:\n1. PakMart\n2. BazaarHub\n3. Apna Store\n4. GreenLeaf Traders\n5. Noor Enterprises\n6. CityPoint\n7. PakDeals\n8. Shaan Traders\n\nBatao business kis cheez ka hai, us hisaab se aur behtar naam dunga.`;
- if(/letter|darkhwast|application/.test(q))return `Letter likhne ke liye batao:\n1. Kis ko likhna hai? (principal, manager, officer)\n2. Kis kaam ke liye? (chutti, nokri, shikayat)\n3. Tumhara naam aur sheher\n\nMisal: "Principal ko 2 din ki chutti ka letter, mera naam Ali, Karachi"\nMain poora letter likh dunga.`;
- if(/tarjuma|translate/.test(q)){const dict={'shukriya':'Thank you','assalam o alaikum':'Peace be upon you','kaise ho':'How are you','mera naam':'My name is','pakistan zindabad':'Long live Pakistan','mohabbat':'Love','dost':'Friend','ghar':'Home','paani':'Water','khana':'Food'};
-  for(const k in dict)if(q.includes(k))return `"${k}" ka English tarjuma: "${dict[k]}"`;return `Tarjume ke liye jumla bhejo, misal: "shukriya ka tarjuma karo". Aam alfaaz ka tarjuma main kar dunga.`}
- if(/capital|darul|islamabad/.test(q))return `Pakistan ka capital Islamabad hai. Ye Margalla Hills ke daaman mein waqay hai aur 1960s mein Karachi ki jagah darul hukoomat bana.`;
- if(/kashmir/.test(q))return `Kashmir Pakistan ke shumaal mein ek khoobsurat ilaqa hai. Azad Jammu o Kashmir ka capital Muzaffarabad hai. Neelum Valley, Leepa Valley, Pir Chinasi aur Sharda mashhoor sair gahen hain. Kashmir ke log mehmaan nawaz hain aur ilaqa paharon, dariyaon aur sabzay se bhara hai.`;
- if(/nokri|job|rozgar/.test(q))return `Nokri ke liye mashwara:\n1. Saaf CV banao (main bana dunga, bas maloomat bhejo)\n2. Rozana Rozee.pk aur LinkedIn check karo\n3. Apni skill seekho — computer, English, ya koi hunar\n4. Dukanon aur offices mein khud ja kar bhi poochho\n5. Interview mein saaf kapre, waqt par pohanchna, sach bolna\n\nBatao kis sheher mein aur kis kaam ki nokri chahiye, aur madad karunga.`;
- if(/taleem|parhai|study|exam|imtihan/.test(q))return `Parhai ke liye mashwara:\n1. Roz ka timetable banao, chhote hison mein parho\n2. Mushkil mazmoon pehle, asaan baad mein\n3. Likha kar yaad karo, sirf parhna kaafi nahi\n4. Mobile door rakho parhai ke waqt\n5. Neend poori karo, dimagh taza rahega\n\nBatao kaunsi class aur mazmoon hai, plan bana dunga.`;
- if(/karobar|business shuru|dukan/.test(q))return `Karobar shuru karne ke steps:\n1. Pehle dekho logon ko kis cheez ki zaroorat hai\n2. Chhote sarmaye se shuru karo, qarz se bacho\n3. Qeemat sahi rakho, munafa aur kharcha likho\n4. WhatsApp aur Facebook par apne karobar ki tashheer karo\n5. Grahak se acha bartao, yehi asal kamyabi hai\n\nBatao kitna sarmaya hai aur kis sheher mein ho, ideas dunga.`;
- if(/salam|assalam|hello|hi\b/.test(q))return `Wa Alaikum Assalam! 🇵🇰 Main Pakistan AI hun, Faizan Hashmi ki banayi hui app. CV, letter, caption, business name, hisaab, tarjuma ya Pakistan ki maloomat — jo chahiye poochho.`;
- if(/tum kaun|aap kaun|owner|malik|kis ne banaya/.test(q))return `Main Pakistan AI hun — Pakistan ka apna AI. Mere Founder & Owner Faizan Hashmi hain. Main Pakistan ke logon ki madad ke liye banaya gaya hun.`;
- if(/shukriya|thanks/.test(q))return `Khush aamdeed! Aur koi madad chahiye to poochho. 🇵🇰`;
+ if(m&&/(kitna|hisaab|calculate|what is|=|\d\s*[+\-*\/])/.test(q)){const a=+m[1],b=+m[3],op=m[2];if(op==='/'&&b===0)return en?'You cannot divide by zero.':'Zero se taqseem nahi ho sakti.';const r=op==='+'?a+b:op==='-'?a-b:(op==='/'?a/b:a*b);return `${a} ${op} ${b} = ${(+r.toFixed(4)).toLocaleString()}`}
+ m=q.match(/(\d+)\s*(?:ka\s*)?(?:square|murabba)/);if(m)return `${m[1]} ka square = ${(+m[1])*(+m[1])}`;
+ m=q.match(/square root of (\d+)|(\d+)\s*ka square root/);if(m){const n=+(m[1]||m[2]);return `Square root of ${n} = ${Math.sqrt(n).toFixed(3)}`}
+ // developer / owner / founder — sab se pehle
+ if(has('developer','owner','founder','kis ne banaya','kisne banaya','who made','who created','who developed','who owns','malik kaun','tumhein kis','tumhe kis','aap ko kis','banane wala','creator'))
+  return en?`I was created by Faizan Hashmi. He is the Founder & Owner of Pakistan AI. Pakistan AI was made for the people of Pakistan, so everyone can get help in Roman Urdu and English.`:`Mujhe Faizan Hashmi ne banaya hai. Wohi Pakistan AI ke Founder & Owner hain. Pakistan AI Pakistan ke logon ke liye banaya gaya hai taake har koi Roman Urdu aur English mein madad le sake.`;
+ if(has('faizan hashmi','faizan kaun','who is faizan'))
+  return en?`Faizan Hashmi is the Founder & Owner of Pakistan AI and Pakistan Marketplace. He built Pakistan AI for the people of Pakistan.`:`Faizan Hashmi Pakistan AI aur Pakistan Marketplace ke Founder & Owner hain. Unhon ne Pakistan AI Pakistan ke logon ke liye banaya hai.`;
+ // aam guftagu
+ if(/^(assalam|salam|hello|hi|hey|aoa)\b/.test(q)||has('assalam o alaikum','assalam-o-alaikum'))
+  return en?`Wa Alaikum Assalam! I am Pakistan AI, created by Faizan Hashmi. Ask me anything — Pakistan, Kashmir, studies, jobs, business, calculations, CV or letters.`:`Wa Alaikum Assalam! Main Pakistan AI hun, mujhe Faizan Hashmi ne banaya hai. Kuch bhi poochho — Pakistan, Kashmir, parhai, nokri, karobar, hisaab, CV ya letter.`;
+ if(has('kaise ho','kese ho','how are you','kya haal','kia haal'))
+  return en?`I am doing great, thank you for asking! How can I help you today?`:`Main bilkul theek hun, shukriya poochhne ke liye! Batao, aaj main tumhari kya madad karun?`;
+ if(has('tumhara naam','your name','tum kaun','aap kaun','who are you','apna naam'))
+  return en?`My name is Pakistan AI — Pakistan's own AI. I was created by Faizan Hashmi, my Founder & Owner.`:`Mera naam Pakistan AI hai — Pakistan ka apna AI. Mujhe Faizan Hashmi ne banaya hai, wohi mere Founder & Owner hain.`;
+ if(has('kya kar sakte','kya kar sakti','what can you do','tum kya karte','madad kar sakte'))
+  return en?`I can help with:\n• Pakistan and Kashmir information\n• Studies, jobs and business advice\n• CV, letters, captions and business names\n• Calculations and translation\n• General knowledge, science and English\nJust ask your question.`:`Main in cheezon mein madad kar sakta hun:\n• Pakistan aur Kashmir ki maloomat\n• Parhai, nokri aur karobar ka mashwara\n• CV, letter, caption aur business name\n• Hisaab kitab aur tarjuma\n• Aam ilm, science aur English\nBas apna sawal poochho.`;
+ if(has('shukriya','thank you','thanks','meherbani'))
+  return en?`You are most welcome! Ask me anything else whenever you need help.`:`Bohat shukriya! Jab bhi madad chahiye ho, bas poochh lena.`;
+ if(has('allah hafiz','khuda hafiz','goodbye','bye'))
+  return en?`Allah Hafiz! Take care, and come back anytime you need help.`:`Allah Hafiz! Apna khayal rakhna, jab madad chahiye ho wapas aa jana.`;
+ if(has('good morning','subah bakhair'))return en?`Good morning! Have a great day. How can I help you?`:`Subah bakhair! Din acha guzre. Batao kya madad karun?`;
+ if(has('good night','shab bakhair'))return en?`Good night! Sleep well.`:`Shab bakhair! Achi neend aaye.`;
+ if(has('tum kitne saal','your age','umar kya'))return en?`I am a new AI, launched in 2026 by Faizan Hashmi, so I am still very young — but learning fast!`:`Main ek naya AI hun, 2026 mein Faizan Hashmi ne mujhe launch kiya. Abhi chhota hun lekin tezi se seekh raha hun!`;
+ if(has('kahan rehte','where do you live','tum kahan'))return en?`I live in your phone and on the internet, made in Pakistan for Pakistanis everywhere.`:`Main tumhare phone aur internet mein rehta hun — Pakistan mein bana, har Pakistani ke liye.`;
+ if(has('mazak','joke','hansao'))return en?`Why did the student bring a ladder to school? Because he wanted to go to high school!`:`Teacher: Beta, batao sab se tez cheez kya hai?\nStudent: Sir, khayal — palak jhapakte hi aa jata hai!`;
+ if(has('waqt kya','time kya','what time','aaj ki tareekh','what is the date','aaj kya din')){
+   const d=new Date();return en?`Right now it is ${d.toLocaleString('en-PK',{timeZone:'Asia/Karachi'})} in Pakistan.`:`Pakistan mein is waqt ${d.toLocaleString('en-PK',{timeZone:'Asia/Karachi'})} hai.`}
+ // sheher
+ const cities={
+  lahore:`Lahore Punjab ka capital aur Pakistan ka doosra bara sheher hai. Badshahi Masjid, Lahore Fort, Minar-e-Pakistan aur Shalimar Bagh mashhoor hain. Lahore khano ke liye bhi mashhoor hai — nihari, paye aur Lahori chargha.`,
+  karachi:`Karachi Sindh ka capital aur Pakistan ka sab se bara sheher hai. Ye bandargah wala sheher hai, Quaid-e-Azam ka mazaar yahin hai. Clifton Beach, Frere Hall aur Empress Market mashhoor jaghein hain.`,
+  islamabad:`Islamabad Pakistan ka capital hai, Margalla Hills ke daaman mein. Faisal Masjid, Daman-e-Koh, Monal aur Pakistan Monument mashhoor hain. Ye 1960s mein capital bana, pehle Karachi capital tha.`,
+  muzaffarabad:`Muzaffarabad Azad Jammu o Kashmir ka capital hai. Neelum aur Jhelum daria yahan milte hain. Pir Chinasi, Red Fort aur Neelum Valley ka rasta yahan se jata hai.`,
+  peshawar:`Peshawar Khyber Pakhtunkhwa ka capital hai, Pakistan ke purane shehron mein se ek. Qissa Khwani Bazaar, Bala Hisar Fort aur chapli kebab mashhoor hain.`,
+  quetta:`Quetta Balochistan ka capital hai, paharon ke darmiyan waqay hai. Hanna Lake, Quetta ke phal aur khushk mewa mashhoor hain.`,
+  multan:`Multan Punjab ka purana sheher hai, "Sheher-e-Auliya" kahlata hai. Shah Rukn-e-Alam ka mazaar aur Multani mitti ke bartan mashhoor hain. Aam bhi yahan ke mashhoor hain.`,
+  faisalabad:`Faisalabad Punjab ka bara sanati sheher hai, kapre ki industry ke liye mashhoor hai, is liye "Manchester of Pakistan" kahlata hai. Clock Tower (Ghanta Ghar) is ki pehchan hai.`,
+  rawalpindi:`Rawalpindi Islamabad ke saath jura hua sheher hai. Raja Bazaar, Ayub Park aur purani galiyan mashhoor hain. Pakistan Army ka GHQ bhi yahin hai.`,
+  gilgit:`Gilgit Gilgit-Baltistan ka capital hai. Karakoram Highway yahan se guzarti hai. Pahaar, daria aur saaf hawa is ki pehchan hai.`,
+  skardu:`Skardu Gilgit-Baltistan ka khoobsurat sheher hai. Shangrila Lake, Deosai Plains aur K2 ka rasta yahan se jata hai.`,
+  hunza:`Hunza Gilgit-Baltistan ki mashhoor waadi hai. Rakaposhi pahaar, Baltit Fort aur Attabad Lake mashhoor hain. Yahan ke log lambi umar aur mehmaan nawazi ke liye mashhoor hain.`,
+  neelum:`Neelum Valley Azad Kashmir ki sab se khoobsurat waadiyon mein se hai. Neelum daria, Sharda, Keran aur Arang Kel mashhoor jaghein hain.`,
+  sialkot:`Sialkot Punjab ka sheher hai, sports goods aur surgical instruments ki export ke liye duniya bhar mein mashhoor hai. Allama Iqbal yahin paida hue thay.`,
+  hyderabad:`Hyderabad Sindh ka purana sheher hai. Pakka Qila, Sindh Museum aur rabri mashhoor hai.`,
+  bahawalpur:`Bahawalpur Punjab ka tareekhi sheher hai. Noor Mahal, Derawar Fort aur Cholistan registan mashhoor hain.`,
+  murree:`Murree Punjab ka mashhoor pahari maqam hai, Islamabad ke qareeb. Mall Road, Patriata chairlift aur barf bari mashhoor hai.`,
+  swat:`Swat Khyber Pakhtunkhwa ki khoobsurat waadi hai, "Pakistan ka Switzerland" kahlati hai. Mingora, Malam Jabba aur Kalam mashhoor hain.`,
+  gwadar:`Gwadar Balochistan ki bandargah hai, CPEC ka ahem hissa. Samandar, machhli aur Hammerhead mashhoor hain.`
+ };
+ for(const k in cities)if(q.includes(k))return cities[k];
+ // Pakistan maloomat
+ if(has('capital','darul hukoomat'))return en?`The capital of Pakistan is Islamabad.`:`Pakistan ka capital Islamabad hai.`;
+ if(has('quaid','jinnah'))return `Quaid-e-Azam Muhammad Ali Jinnah Pakistan ke bani hain. Woh 25 December 1876 ko Karachi mein paida hue. Un ki mehnat se 14 August 1947 ko Pakistan azaad hua. Un ka mashhoor qaul hai: "Iman, Ittehad, Tanzeem."`;
+ if(has('iqbal','allama'))return `Allama Muhammad Iqbal Pakistan ke qomi shair hain. Woh 9 November 1877 ko Sialkot mein paida hue. Unhon ne musalmanon ke liye alag mulk ka khayal diya. Un ki mashhoor nazmein "Lab Pe Aati Hai Dua" aur "Saare Jahan Se Acha" hain.`;
+ if(has('jhanda','flag'))return `Pakistan ke jhande mein hara rang musalmanon aur safed patti aqliyaton ko zahir karti hai. Chaand tara taraqqi aur roshni ki alamat hai. Jhanda Amiruddin Kidwai ne design kiya tha.`;
+ if(has('tarana','anthem'))return `Pakistan ka qomi tarana Hafeez Jalandhari ne likha aur Ahmed G. Chagla ne dhun banayi. Pehli satar hai: "Pak sarzameen shad bad."`;
+ if(has('14 august','azaadi','independence'))return `Pakistan 14 August 1947 ko azaad hua. Har saal 14 August ko Youm-e-Azaadi manaya jata hai.`;
+ if(has('23 march','qarardad'))return `23 March 1940 ko Lahore mein Qarardad-e-Pakistan manzoor hui, jis mein musalmanon ke liye alag mulk ka mutalba kiya gaya. Minar-e-Pakistan usi jagah bana hai.`;
+ if(has('daria','river'))return `Pakistan ke mashhoor daria: Indus (Sindh), Jhelum, Chenab, Ravi aur Sutlej. Indus sab se lamba daria hai.`;
+ if(has('pahaar','mountain','k2'))return `K2 duniya ki doosri sab se unchi choti hai aur Pakistan mein hai. Nanga Parbat, Rakaposhi aur Tirich Mir bhi mashhoor pahaar hain.`;
+ if(has('soobay','provinces','kitne soobay'))return `Pakistan ke 4 soobay hain: Punjab, Sindh, Khyber Pakhtunkhwa aur Balochistan. Is ke ilawa Gilgit-Baltistan, Azad Jammu o Kashmir aur Islamabad capital territory hai.`;
+ if(has('aabadi','population'))return `Pakistan ki aabadi takreeban 24 crore se zyada hai, duniya ke bare mulkon mein shumar hota hai.`;
+ if(has('zaban','language','urdu'))return `Pakistan ki qomi zaban Urdu hai. Punjabi, Sindhi, Pashto, Balochi aur Saraiki bhi boli jati hain. English daftar aur taleem mein istemal hoti hai.`;
+ if(has('currency','rupiya','paisa kis'))return `Pakistan ki currency Pakistani Rupiya (PKR) hai.`;
+ if(has('khana','food','biryani','nihari'))return `Pakistan ke mashhoor khane: biryani, nihari, haleem, chapli kebab, sajji, daal chawal aur karahi. Har sheher ka apna zaika hai — Karachi ki biryani, Lahore ki nihari, Peshawar ka chapli kebab.`;
+ if(has('cricket'))return `Cricket Pakistan ka sab se mashhoor khel hai. Pakistan ne 1992 ka World Cup Imran Khan ki kaptani mein jeeta tha. Hockey Pakistan ka qomi khel hai.`;
+ if(has('kashmir'))return `Kashmir Pakistan ke shumaal mein ek khoobsurat ilaqa hai. Azad Jammu o Kashmir ka capital Muzaffarabad hai. Neelum Valley, Leepa Valley, Pir Chinasi, Sharda aur Rawalakot mashhoor sair gahen hain. Kashmir ke log mehmaan nawaz hain aur ilaqa paharon, dariyaon aur sabzay se bhara hai.`;
+ if(has('pakistan ke baare','pakistan kya','about pakistan','pakistan batao','pakistan ki maloomat'))return `Pakistan South Asia ka ek khoobsurat mulk hai, 14 August 1947 ko azaad hua. Capital Islamabad hai. 4 soobay hain: Punjab, Sindh, Khyber Pakhtunkhwa, Balochistan. Quaid-e-Azam Muhammad Ali Jinnah is ke bani hain. Pakistan paharon, dariyaon, registanon aur samandar se bhara hai — K2 jaisi choti se lekar Gwadar ke samandar tak.`;
+ // aam ilm / science
+ if(has('suraj','sun'))return en?`The Sun is a star at the center of our solar system. Earth takes 365 days to go around it.`:`Suraj hamare nizaam-e-shamsi ka markaz hai, ek tara hai. Zameen 365 din mein is ke gird chakkar poora karti hai.`;
+ if(has('chaand','moon'))return en?`The Moon goes around Earth in about 27 days. Its gravity causes tides in the sea.`:`Chaand takreeban 27 din mein Zameen ke gird chakkar lagata hai. Is ki kashish se samandar mein jwaar bhata aata hai.`;
+ if(has('zameen gol','earth round','earth shape'))return en?`Yes, Earth is round like a ball, slightly flattened at the poles.`:`Han, Zameen gol hai, gend ki tarah, qutbon par thodi si chapti hai.`;
+ if(has('paani ka formula','water formula','h2o'))return `Paani ka chemical formula H2O hai — 2 hisse hydrogen aur 1 hissa oxygen.`;
+ if(has('roshni ki raftaar','speed of light'))return en?`Light travels at about 300,000 kilometers per second.`:`Roshni ki raftaar takreeban 3 lakh kilometer per second hai.`;
+ if(has('gravity','kashish'))return en?`Gravity is the force that pulls things toward Earth. That is why things fall down.`:`Gravity woh taqat hai jo cheezon ko Zameen ki taraf kheenchti hai, is liye cheezein neeche girti hain.`;
+ if(has('insaan ke jism','human body','dil kitna','heart'))return `Insaan ke dil mein 4 khane hote hain aur ye rozana takreeban 1 lakh martaba dharakta hai. Jism mein 206 haddiyan hoti hain.`;
+ if(has('computer kya','computer'))return en?`A computer is an electronic machine that takes input, processes it, and gives output. It works on programs and data.`:`Computer ek electronic machine hai jo maloomat leti hai, us par kaam karti hai aur natija deti hai. Ye programs par chalti hai.`;
+ if(has('internet'))return en?`The internet is a worldwide network connecting computers and phones so people can share information, messages and videos.`:`Internet duniya bhar ka network hai jo computers aur phones ko jorta hai, taake log maloomat, messages aur videos share kar saken.`;
+ if(has('ai kya','artificial intelligence','masnooi'))return en?`AI means Artificial Intelligence — computer programs that can learn, understand language and answer questions, like me, Pakistan AI.`:`AI ka matlab hai Artificial Intelligence — aise computer programs jo seekh sakte hain, zaban samajh sakte hain aur sawalon ke jawab de sakte hain, bilkul meri tarah.`;
+ // english grammar / matlab
+ const words={'mohabbat':'Love','dost':'Friend','ghar':'Home / House','paani':'Water','khana':'Food','kitaab':'Book','school':'School (Madrasa)','ustad':'Teacher','talib ilm':'Student','sheher':'City','gaon':'Village','mehnat':'Hard work','kamyabi':'Success','umeed':'Hope','aman':'Peace','zindagi':'Life','waqt':'Time','sach':'Truth','jhoot':'Lie','khushi':'Happiness','gham':'Sorrow'};
+ if(has('matlab','meaning','tarjuma','translate','english mein')){
+  for(const k in words)if(q.includes(k))return `"${k}" ka English matlab hai: "${words[k]}"`;
+  const dict={'shukriya':'Thank you','kaise ho':'How are you','mera naam':'My name is','pakistan zindabad':'Long live Pakistan'};
+  for(const k in dict)if(q.includes(k))return `"${k}" ka English tarjuma: "${dict[k]}"`;
+  return en?`Tell me the word or sentence, for example: "mohabbat ka matlab".`:`Lafz ya jumla bhejo, misal: "mohabbat ka matlab kya hai". Aam alfaaz ka matlab main bata dunga.`;
+ }
+ if(has('english seekh','english grammar','tense'))return `English seekhne ke tips:\n1. Roz 10 naye alfaaz yaad karo\n2. Chhote jumle banao: "I am a student."\n3. Present tense: I go, He goes\n4. Past tense: I went\n5. Future: I will go\n6. Roz thodi English bolo, ghalti se mat daro\n\nBatao kis level par ho, wahan se shuru karte hain.`;
+ // tools
+ if(has('cv','resume'))return `CV banane ke liye ye maloomat bhejo:\n1. Poora naam\n2. Sheher aur phone number\n3. Taleem (degree, saal)\n4. Tajurba (kaam, company, saal)\n5. Skills\n\nMisal: "Mera naam Ahmed hai, Lahore se hun, B.Com 2022, 2 saal sales ka tajurba, Excel aata hai"\nMain usi waqt saaf CV bana dunga.`;
+ if(has('caption','hashtag'))return `Caption ke liye batao photo/video kis cheez ki hai.\n\nTab tak kuch ready captions:\n🌟 "Mehnat kabhi zaya nahi jati!" #Pakistan #Motivation #Success\n🇵🇰 "Apna Pakistan, apni pehchan!" #PakistanZindabad #ProudPakistani\n💚 "Choti khushiyan, bari yaadein." #Life #Happiness #Pakistan`;
+ if(has('business name','dukan ka naam','shop name'))return `Business ke naam ke ideas:\n1. PakMart\n2. BazaarHub\n3. Apna Store\n4. GreenLeaf Traders\n5. Noor Enterprises\n6. CityPoint\n7. PakDeals\n8. Shaan Traders\n\nBatao business kis cheez ka hai, us hisaab se aur behtar naam dunga.`;
+ if(has('letter','darkhwast','application'))return `Letter likhne ke liye batao:\n1. Kis ko likhna hai? (principal, manager, officer)\n2. Kis kaam ke liye? (chutti, nokri, shikayat)\n3. Tumhara naam aur sheher\n\nMisal: "Principal ko 2 din ki chutti ka letter, mera naam Ali, Karachi"\nMain poora letter likh dunga.`;
+ if(has('nokri','job','rozgar'))return `Nokri ke liye mashwara:\n1. Saaf CV banao (main bana dunga, bas maloomat bhejo)\n2. Rozana Rozee.pk aur LinkedIn check karo\n3. Apni skill seekho — computer, English, ya koi hunar\n4. Dukanon aur offices mein khud ja kar bhi poochho\n5. Interview mein saaf kapre, waqt par pohanchna, sach bolna\n\nBatao kis sheher mein aur kis kaam ki nokri chahiye, aur madad karunga.`;
+ if(has('taleem','parhai','study','exam','imtihan','school','college','university'))return `Parhai ke liye mashwara:\n1. Roz ka timetable banao, chhote hison mein parho\n2. Mushkil mazmoon pehle, asaan baad mein\n3. Likha kar yaad karo, sirf parhna kaafi nahi\n4. Mobile door rakho parhai ke waqt\n5. Neend poori karo, dimagh taza rahega\n\nBatao kaunsi class aur mazmoon hai, plan bana dunga.`;
+ if(has('karobar','business shuru','dukan khol'))return `Karobar shuru karne ke steps:\n1. Pehle dekho logon ko kis cheez ki zaroorat hai\n2. Chhote sarmaye se shuru karo, qarz se bacho\n3. Qeemat sahi rakho, munafa aur kharcha likho\n4. WhatsApp aur Facebook par apne karobar ki tashheer karo\n5. Grahak se acha bartao, yehi asal kamyabi hai\n\nBatao kitna sarmaya hai aur kis sheher mein ho, ideas dunga.`;
+ if(has('sehat','health','bukhar','bimar','dard'))return `Sehat ke liye aam mashwara:\n1. Roz paani zyada piyo, saaf khana khao\n2. Roz 30 minute paidal chalo\n3. Neend 7-8 ghante poori karo\n4. Bukhar ya dard zyada ho to doctor ko zaroor dikhao, khud se dawai mat lo\n\nYe aam mashwara hai, asal ilaaj doctor hi bata sakta hai.`;
+ if(has('mausam','weather'))return `Mausam ki taaza maloomat ke liye apne sheher ka naam batao aur phone ke weather app ya Pakistan Meteorological Department ki website check karo. Aam tor par Pakistan mein garmi mein 40 degree se zyada aur sardi mein shumaal mein barf parti hai.`;
+ if(has('paisa kamana','online kamai','earn money','online earning'))return `Online kamai ke asal tareeqe:\n1. Skill seekho — video editing, design, likhna, programming\n2. Fiverr/Upwork par kaam lo\n3. YouTube/TikTok par apna content banao\n4. Online dukan ya marketplace par cheezein becho\n\nKhayal rakho: jo kahe "baghair kaam paisa" woh dhoka hota hai. Mehnat hi asal rasta hai.`;
+ if(has('youtube'))return `YouTube par kamyabi ke tips:\n1. Ek topic chuno jis mein dilchaspi ho\n2. Roz ya hafte mein 3-4 videos, Shorts se shuru karo\n3. Title aur thumbnail acha rakho\n4. Apna asal content banao, copy mat karo\n5. Sabr karo, pehle mahine views kam aate hain`;
  return null;
 }
-function fallback(q){return `Samajh gaya, tum ne poochha: "${q}"\n\nAbhi main built-in tools se madad kar sakta hun:\n• CV / letter likhna\n• Caption aur hashtag\n• Business name\n• Hisaab kitab (misal: 5000 ka 15%)\n• Tarjuma\n• Pakistan aur Kashmir ki maloomat\n• Nokri, taleem aur karobar ka mashwara\n\nIn mein se koi cheez likh kar bhejo, foran jawab dunga. Asal AI engine lag jaye to har sawal ka jawab milega.`}
+function fallback(qRaw){
+ const q=qRaw.toLowerCase();const en=isEn(q);
+ // sawal se mutaliq koshish
+ let hint='';
+ if(/kaun|who/.test(q))hint=en?'That sounds like a question about a person. ':'Ye kisi shakhs ke baare mein sawal lagta hai. ';
+ else if(/kahan|where/.test(q))hint=en?'That sounds like a question about a place. ':'Ye kisi jagah ke baare mein sawal lagta hai. ';
+ else if(/kab|when/.test(q))hint=en?'That sounds like a question about time or date. ':'Ye waqt ya tareekh ke baare mein sawal lagta hai. ';
+ else if(/kyun|why/.test(q))hint=en?'That is a good "why" question. ':'Ye ek acha "kyun" wala sawal hai. ';
+ else if(/kaise|how/.test(q))hint=en?'That sounds like you want to know how to do something. ':'Lagta hai tum kisi kaam ka tareeqa poochh rahe ho. ';
+ return en?`${hint}Honestly, I do not have a confirmed answer for "${qRaw}" yet. My full AI engine is not connected yet — once it is, I will answer every question like this. Meanwhile, ask me about Pakistan, Kashmir, studies, jobs, business, calculations, CV or letters, and I will answer right away.`
+ :`${hint}Sach bataun to "${qRaw}" ka pakka jawab abhi mere paas nahi hai. Mera asal AI engine abhi nahi laga — woh lag jaye to is tarah ke har sawal ka jawab dunga. Tab tak Pakistan, Kashmir, parhai, nokri, karobar, hisaab, CV ya letter ke baare mein poochho, foran jawab dunga.`;
+}
+
 initFirebase();if('serviceWorker' in navigator)navigator.serviceWorker.register('service-worker.js').catch(()=>{});if(!chats.length)newChat();else render();toggleLang();lang=lang==='ur'?'en':'ur';toggleLang();
 </script></body></html>
