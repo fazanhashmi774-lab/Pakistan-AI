@@ -127,13 +127,17 @@ function saveSettings(){localStorage.setItem('pai_key',document.getElementById('
 function voice(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert('Is browser mein voice input nahi hai. Chrome try karo.');return}
  const r=new SR();r.lang='ur-PK';r.onresult=e=>{document.getElementById('input').value=e.results[0][0].transcript};r.start()}
 async function answer(q){
- const key=localStorage.getItem('pai_key');
+ /* Asal AI engine mehfooz server (Cloudflare Worker) se chalta hai.
+    Key server ke secret mein hai, website code mein koi key nahi. */
+ try{
+  const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),30000);
+  const r=await fetch('https://pakistan-ai.fazanhashmi774.workers.dev/',{method:'POST',
+   headers:{'Content-Type':'application/json'},signal:ctrl.signal,
+   body:JSON.stringify({question:'You are Pakistan AI, Pakistan ka apna AI assistant. Your Founder & Owner and developer is Faizan Hashmi. If anyone asks who made you, who is your developer, owner or founder, answer: Faizan Hashmi. Reply in Roman Urdu if the user writes Roman Urdu, in English if the user writes English, in Urdu script if the user writes Urdu script. Be helpful, friendly and correct.\n\nUser: '+q})});
+  clearTimeout(to);
+  if(r.ok){const j=await r.json();if(j&&j.answer&&String(j.answer).trim())return String(j.answer).trim()}
+ }catch(e){/* server offline/limit — built-in dimagh se jawab do */}
  const local=localAnswer(q);
- if(key&&local===null){
-   const r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
-   body:JSON.stringify({model:localStorage.getItem('pai_model')||'gpt-4o-mini',messages:[{role:'system',content:'You are Pakistan AI, a helpful assistant for people in Pakistan. Reply in Roman Urdu if user writes Roman Urdu, else English.'},{role:'user',content:q}]})});
-   const j=await r.json();return j.choices?.[0]?.message?.content||('AI engine se jawab nahi aaya: '+(j.error?.message||'unknown error'));
- }
  return local??fallback(q);
 }
 
